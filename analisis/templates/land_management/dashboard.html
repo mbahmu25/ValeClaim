@@ -1,0 +1,122 @@
+{% extends 'base.html' %} {% block title %}Dashboard - Sistem Manajemen Lahan{%endblock %} {% block page_title %}Dashboard{% endblock %} {% block content %}
+<div class="row">
+  <div class="col-md-3 mb-4">
+    <div class="card stat-card bg-primary text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.total_parcels }}</h4>
+            <p>Total Parcels</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-map fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-4">
+    <div class="card stat-card bg-success text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.total_claims }}</h4>
+            <p>Total Claims</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-gavel fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-4">
+    <div class="card stat-card bg-warning text-dark">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.total_stakeholders }}</h4>
+            <p>Stakeholders</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-users fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-4">
+    <div class="card stat-card bg-info text-white">
+      <div class="card-body">
+        <div class="d-flex justify-content-between">
+          <div>
+            <h4>{{ stats.active_mediations }}</h4>
+            <p>Mediasi Aktif</p>
+          </div>
+          <div class="align-self-center">
+            <i class="fas fa-handshake fa-2x"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5>Recent Claims</h5>
+      </div>
+      <div class="card-body">
+        <div class="list-group">
+          {% for claim in recent_claims %}
+          <a
+            href="{% url 'analisis:claim_detail' claim.pk %}"
+            class="list-group-item list-group-item-action"
+          >
+            <div class="d-flex w-100 justify-content-between">
+              <h6 class="mb-1">{{ claim.jenis_claim }}</h6>
+              <small>{{ claim.tanggal_mulai }}</small>
+            </div>
+            <p class="mb-1">{{ claim.uraian|truncatewords:10 }}</p>
+            <small>Status: {{ claim.status }}</small>
+          </a>
+          {% empty %}
+          <p class="text-muted">No recent claims</p>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-header">
+        <h5>Quick Actions</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-grid gap-2">
+          <a
+            href="{% url 'analisis:parcel_create' %}"
+            class="btn btn-primary"
+          >
+            <i class="fas fa-plus"></i> Add New Parcel
+          </a>
+          <a
+            href="{% url 'analisis:claim_create' %}"
+            class="btn btn-success"
+          >
+            <i class="fas fa-plus"></i> Add New Claim
+          </a>
+          <a
+            href="{% url 'analisis:stakeholder_list' %}"
+            class="btn btn-warning"
+          >
+            <i class="fas fa-user-plus"></i> Manage Stakeholders
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

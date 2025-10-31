@@ -1,0 +1,265 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if form.instance.pk %}Edit{% else %}Create{% endif %} Claim - Sistem Manajemen Lahan{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Edit Claim{% else %}Create New Claim{% endif %}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto bg-white rounded-xl shadow-lg overflow-hidden">
+    <!-- Header -->
+    <div class="bg-blue-600 px-6 py-4 border-b border-blue-700">
+        <div class="flex items-center">
+            <i class="fas fa-file-alt text-white text-xl mr-3"></i>
+            <h2 class="text-xl font-bold text-white">Informasi Claim</h2>
+        </div>
+    </div>
+
+    <!-- Form Content -->
+    <div class="p-6">
+        {% if form.non_field_errors %}
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-lg flex items-start">
+            <i class="fas fa-exclamation-triangle text-red-500 mt-1 mr-3"></i>
+            <div class="text-red-700">
+                {% for error in form.non_field_errors %}
+                    <p>{{ error }}</p>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- Row 1: Parcel & Tanggal Mulai -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Parcel Field -->
+                <div>
+                    <label for="{{ form.id_parcel.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Parcel <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.id_parcel }}
+                    {% if form.id_parcel.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.id_parcel.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Tanggal Mulai Field -->
+                <div>
+                    <label for="{{ form.tanggal_mulai.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Tanggal Mulai <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.tanggal_mulai }}
+                    {% if form.tanggal_mulai.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.tanggal_mulai.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Row 2: Jenis Claim & Status -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Jenis Claim Field -->
+                <div>
+                    <label for="{{ form.jenis_claim.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Jenis Claim <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.jenis_claim }}
+                    {% if form.jenis_claim.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.jenis_claim.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Status Field -->
+                <div>
+                    <label for="{{ form.status.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Status <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.status.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Row 3: Kanal & Sumber -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Kanal Field -->
+                <div>
+                    <label for="{{ form.kanal.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Kanal <span class="text-red-500">*</span>
+                    </label>
+                    {{ form.kanal }}
+                    {% if form.kanal.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.kanal.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Sumber Field -->
+                <div>
+                    <label for="{{ form.sumber.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                        Sumber
+                    </label>
+                    {{ form.sumber }}
+                    {% if form.sumber.errors %}
+                    <div class="mt-1 text-sm text-red-600">
+                        {% for error in form.sumber.errors %}
+                            <p>{{ error }}</p>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Uraian Field -->
+            <div>
+                <label for="{{ form.uraian.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Uraian Claim <span class="text-red-500">*</span>
+                </label>
+                {{ form.uraian }}
+                {% if form.uraian.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.uraian.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <div class="flex justify-between mt-2">
+                    <p class="text-sm text-gray-500">Jelaskan detail claim secara lengkap.</p>
+                    <p class="text-sm text-gray-500" id="uraian-counter">0 characters</p>
+                </div>
+            </div>
+
+            <!-- Dokumen Klaim Field -->
+            <div>
+                <label for="{{ form.dokumen_klaim.id_for_label }}" class="block text-sm font-medium text-gray-700 mb-2">
+                    Dokumen Klaim
+                </label>
+                {{ form.dokumen_klaim }}
+                {% if form.dokumen_klaim.errors %}
+                <div class="mt-1 text-sm text-red-600">
+                    {% for error in form.dokumen_klaim.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                <p class="mt-2 text-sm text-gray-500">Tautan atau referensi dokumen pendukung.</p>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row justify-between items-center pt-6 border-t border-gray-200 gap-4">
+                <a href="{% url 'analisis:claim_list' %}" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Kembali ke Daftar
+                </a>
+                
+                <div class="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                    {% if form.instance.pk %}
+                    <a href="{% url 'analisis:claim_detail' form.instance.pk %}" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-500 hover:bg-blue-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200">
+                        <i class="fas fa-eye mr-2"></i>
+                        Lihat Detail
+                    </a>
+                    {% endif %}
+                    
+                    <button type="submit" name="save" class="w-full sm:w-auto inline-flex items-center justify-center px-4 py-2 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors duration-200">
+                        <i class="fas fa-save mr-2"></i>
+                        {% if form.instance.pk %}Update{% else %}Buat{% endif %} Claim
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Custom Styles untuk Form Elements -->
+<style>
+    /* Style untuk input, select, dan textarea */
+    input, select, textarea {
+        @apply w-full px-3 py-2 border border-gray-300 rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-colors duration-200;
+    }
+    
+    textarea {
+        @apply min-h-[120px] resize-vertical;
+    }
+    
+    /* Style khusus untuk select */
+    select {
+        @apply bg-white;
+    }
+    
+    /* Style untuk form yang invalid */
+    input:invalid, select:invalid, textarea:invalid {
+        @apply border-red-300;
+    }
+    
+    /* Style untuk focus state */
+    input:focus, select:focus, textarea:focus {
+        @apply ring-2 ring-blue-500 ring-opacity-20;
+    }
+</style>
+
+<script>
+    // Set today's date as default for tanggal_mulai
+    document.addEventListener('DOMContentLoaded', function() {
+        const tanggalField = document.getElementById('{{ form.tanggal_mulai.id_for_label }}');
+        if (!tanggalField.value && !{{ form.instance.pk|yesno:"true,false" }}) {
+            const today = new Date().toISOString().split('T')[0];
+            tanggalField.value = today;
+        }
+
+        // Add character counter for uraian
+        const uraianField = document.getElementById('{{ form.uraian.id_for_label }}');
+        if (uraianField) {
+            const counter = document.getElementById('uraian-counter');
+            
+            function updateCounter() {
+                const length = uraianField.value.length;
+                counter.textContent = `${length} characters`;
+                if (length > 500) {
+                    counter.classList.remove('text-gray-500');
+                    counter.classList.add('text-red-500', 'font-medium');
+                } else {
+                    counter.classList.remove('text-red-500', 'font-medium');
+                    counter.classList.add('text-gray-500');
+                }
+            }
+            
+            uraianField.addEventListener('input', updateCounter);
+            updateCounter();
+        }
+
+        // Add enhanced styling to all form fields
+        const formFields = document.querySelectorAll('input, select, textarea');
+        formFields.forEach(field => {
+            // Add initial styling
+            field.classList.add('w-full', 'px-3', 'py-2', 'border', 'border-gray-300', 'rounded-lg', 'shadow-sm');
+            
+            // Add focus styling
+            field.addEventListener('focus', function() {
+                this.classList.add('ring-2', 'ring-blue-500', 'ring-opacity-20', 'border-blue-500');
+            });
+            
+            field.addEventListener('blur', function() {
+                this.classList.remove('ring-2', 'ring-blue-500', 'ring-opacity-20', 'border-blue-500');
+            });
+        });
+    });
+</script>
+{% endblock %}

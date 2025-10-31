@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Claim - Sistem Manajemen Lahan{% endblock %}
+{% block page_title %}Confirm Delete Claim{% endblock %}
+
+{% block content %}
+<div class="card">
+    <div class="card-header bg-danger text-white">
+        <h5 class="card-title mb-0">Delete Confirmation</h5>
+    </div>
+    <div class="card-body">
+        <div class="alert alert-warning">
+            <h4 class="alert-heading">Warning!</h4>
+            <p>Anda akan menghapus claim berikut:</p>
+            <hr>
+            <h5>#{{ object.id_claim }} - {{ object.jenis_claim }}</h5>
+            <p class="mb-0">
+                <strong>Parcel:</strong> {{ object.id_parcel.nama_parcel }}<br>
+                <strong>Tanggal Mulai:</strong> {{ object.tanggal_mulai }}<br>
+                <strong>Status:</strong> {{ object.status }}<br>
+                <strong>Uraian:</strong> {{ object.uraian|truncatewords:20 }}
+            </p>
+        </div>
+
+        <div class="alert alert-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>Perhatian:</strong> Tindakan ini akan menghapus semua data yang terkait dengan claim ini termasuk:
+            <ul class="mb-0 mt-2">
+                <li>Riwayat status claim</li>
+                <li>Data mediasi</li>
+                <li>Perkara pidana dan perdata</li>
+                <li>Data timeline perkara</li>
+            </ul>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+            <div class="d-flex justify-content-between">
+                <a href="{% url 'analisis:claim_detail' object.pk %}" class="btn btn-secondary">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+                <button type="submit" class="btn btn-danger">
+                    <i class="fas fa-trash"></i> Confirm Delete
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

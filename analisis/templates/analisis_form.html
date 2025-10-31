@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>analisis: Spasial - Upload SHP</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body
+    class="bg-gray-100 flex flex-col items-center justify-center min-h-screen"
+  >
+    <div class="bg-white p-6 rounded-xl shadow-xl w-full max-w-xl">
+      <h1 class="text-2xl font-bold mb-4 text-center">analisis: Spasial</h1>
+      <form
+        id="shpForm"
+        method="post"
+        enctype="multipart/form-data"
+        class="flex flex-col gap-4"
+      >
+        {% csrf_token %}
+        <label class="font-medium"
+          >Upload File ZIP (isi SHP + SHX + DBF + PRJ):</label
+        >
+        <input
+          type="file"
+          name="shapefile"
+          accept=".zip"
+          class="border border-gray-300 p-3 rounded-md"
+          required
+        />
+        <button
+          type="submit"
+          class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700"
+        >
+          Jalankan analisis:
+        </button>
+      </form>
+
+      <!-- <div id="result" class="mt-6"></div> -->
+    </div>
+
+    <!-- <script>
+      const form = document.getElementById("shpForm");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const formData = new FormData(form);
+        const response = await fetch("", {
+          method: "POST",
+          body: formData,
+        });
+        const data = await response.json();
+        const resultDiv = document.getElementById("result");
+
+        if (response.ok) {
+          let html = `<table class='w-full text-sm text-left mt-4 border-collapse border border-gray-300'>
+            <thead><tr class='bg-gray-200'><th class='border px-2 py-1'>Layer</th><th class='border px-2 py-1'>Fitur</th><th class='border px-2 py-1'>Luas (ha)</th></tr></thead><tbody>`;
+          data.forEach((r) => {
+            html += `<tr><td class='border px-2 py-1'>${r.Layer}</td><td class='border px-2 py-1'>${r["Jumlah Fitur"]}</td><td class='border px-2 py-1'>${r["Total Luas (ha)"]}</td></tr>`;
+          });
+          html += "</tbody></table>";
+          resultDiv.innerHTML = html;
+        } else {
+          resultDiv.innerHTML = `<p class='text-red-600'>Error: ${data.error}</p>`;
+        }
+      });
+    </script> -->
+  </body>
+</html>

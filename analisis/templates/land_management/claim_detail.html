@@ -1,0 +1,286 @@
+{% extends 'base.html' %}
+
+{% block title %}Claim #{{ claim.id_claim }} - Detail{% endblock %}
+{% block page_title %}Claim Detail: {{ claim.jenis_claim }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <!-- Claim Information -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Informasi Claim</h5>
+                <div>
+                    <span class="badge {% if claim.status == 'Selesai' %}bg-success
+                                      {% elif claim.status == 'Proses' %}bg-warning
+                                      {% elif claim.status == 'Ditolak' %}bg-danger
+                                      {% else %}bg-info{% endif %} fs-6">
+                        {{ claim.status }}
+                    </span>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <th width="40%">ID Claim:</th>
+                                <td>#{{ claim.id_claim }}</td>
+                            </tr>
+                            <tr>
+                                <th>Jenis Claim:</th>
+                                <td class="fw-bold">{{ claim.jenis_claim }}</td>
+                            </tr>
+                            <tr>
+                                <th>Tanggal Mulai:</th>
+                                <td>{{ claim.tanggal_mulai }}</td>
+                            </tr>
+                            <tr>
+                                <th>Kanal:</th>
+                                <td>{{ claim.kanal }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <th width="40%">Parcel:</th>
+                                <td>
+                                    <a href="{% url 'analisis:parcel_detail' claim.id_parcel.pk %}">
+                                        {{ claim.id_parcel.nama_parcel }}
+                                    </a>
+                                </td>
+                            </tr>
+                            <tr>
+                                <th>Lokasi:</th>
+                                <td>{{ claim.id_parcel.desa }}, {{ claim.id_parcel.kecamatan }}</td>
+                            </tr>
+                            <tr>
+                                <th>Sumber:</th>
+                                <td>{{ claim.sumber|default:"-" }}</td>
+                            </tr>
+                            <tr>
+                                <th>Dokumen:</th>
+                                <td>
+                                    {% if claim.dokumen_klaim %}
+                                    <a href="{{ claim.dokumen_klaim }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-external-link-alt"></i> View
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">-</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+                
+                <div class="mt-3">
+                    <h6>Uraian Claim:</h6>
+                    <div class="border rounded p-3 bg-light">
+                        {{ claim.uraian|linebreaks }}
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'analisis:claim_update' claim.pk %}" class="btn btn-warning">
+                        <i class="fas fa-edit"></i> Edit Claim
+                    </a>
+                    <a href="{% url 'analisis:claim_delete' claim.pk %}" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Delete Claim
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Riwayat Claim -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Riwayat Status</h5>
+                <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#addHistoryModal">
+                    <i class="fas fa-plus"></i> Add History
+                </button>
+            </div>
+            <div class="card-body">
+                {% if riwayat %}
+                <div class="timeline">
+                    {% for history in riwayat %}
+                    <div class="timeline-item {% if forloop.first %}current{% endif %}">
+                        <div class="timeline-marker 
+                            {% if history.status == 'Selesai' %}bg-success
+                            {% elif history.status == 'Proses' %}bg-warning
+                            {% elif history.status == 'Ditolak' %}bg-danger
+                            {% else %}bg-info{% endif %}">
+                        </div>
+                        <div class="timeline-content">
+                            <div class="d-flex justify-content-between">
+                                <h6 class="mb-1">{{ history.status }}</h6>
+                                <small class="text-muted">{{ history.tanggal }}</small>
+                            </div>
+                            <p class="mb-1">{{ history.deskripsi }}</p>
+                            <small class="text-muted">
+                                <i class="fas fa-user"></i> {{ history.petugas }}
+                                {% if history.dokumen %}
+                                • <a href="{{ history.dokumen }}" target="_blank">Dokumen</a>
+                                {% endif %}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-muted">No history available.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Related Data -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Data Terkait</h5>
+            </div>
+            <div class="card-body">
+                <!-- Mediasi -->
+                <h6>Mediasi</h6>
+                {% if mediasi %}
+                {% for m in mediasi %}
+                <div class="mb-3 p-2 border rounded">
+                    <strong>{{ m.mediator }}</strong><br>
+                    <small>{{ m.tanggal_mulai }} - {{ m.tanggal_selesai|default:"Ongoing" }}</small><br>
+                    <span class="badge bg-secondary">{{ m.hasil }}</span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted small">No mediation data</p>
+                {% endif %}
+
+                <!-- Perkara Pidana -->
+                <h6 class="mt-3">Perkara Pidana</h6>
+                {% if pidana %}
+                {% for p in pidana %}
+                <div class="mb-3 p-2 border rounded">
+                    <strong>{{ p.nomor_lp }}</strong><br>
+                    <small>{{ p.pasal_diduga }}</small><br>
+                    <span class="badge {% if p.status == 'Berjalan' %}bg-warning{% else %}bg-secondary{% endif %}">
+                        {{ p.status }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted small">No criminal cases</p>
+                {% endif %}
+
+                <!-- Perkara Perdata -->
+                <h6 class="mt-3">Perkara Perdata</h6>
+                {% if perdata %}
+                {% for p in perdata %}
+                <div class="mb-3 p-2 border rounded">
+                    <strong>{{ p.nomor_perkara }}</strong><br>
+                    <small>Ganti Rugi: Rp {{ p.nilai_ganti_rugi|floatformat:0 }}</small><br>
+                    <span class="badge {% if p.status == 'Berjalan' %}bg-warning{% else %}bg-secondary{% endif %}">
+                        {{ p.status }}
+                    </span>
+                </div>
+                {% endfor %}
+                {% else %}
+                <p class="text-muted small">No civil cases</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="#" class="btn btn-outline-primary btn-sm">
+                        <i class="fas fa-handshake"></i> Add Mediation
+                    </a>
+                    <a href="#" class="btn btn-outline-warning btn-sm">
+                        <i class="fas fa-balance-scale"></i> Add Legal Case
+                    </a>
+                    <a href="#" class="btn btn-outline-info btn-sm">
+                        <i class="fas fa-file-pdf"></i> Generate Report
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between mt-4">
+    <a href="{% url 'analisis:claim_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+    <div>
+        <a href="{% url 'analisis:claim_update' claim.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Edit Claim
+        </a>
+        <a href="#" class="btn btn-info">
+            <i class="fas fa-print"></i> Print Report
+        </a>
+    </div>
+</div>
+
+<!-- Add History Modal -->
+<div class="modal fade" id="addHistoryModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Add Status History</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Form untuk menambah riwayat status akan ditampilkan di sini.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary">Save changes</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .timeline {
+        position: relative;
+        padding-left: 30px;
+    }
+    
+    .timeline-item {
+        position: relative;
+        margin-bottom: 20px;
+    }
+    
+    .timeline-marker {
+        position: absolute;
+        left: -30px;
+        top: 0;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #6c757d;
+    }
+    
+    .timeline-content {
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 5px;
+        border-left: 3px solid #6c757d;
+    }
+    
+    .timeline-item.current .timeline-content {
+        border-left-color: #198754;
+        background: #d1e7dd;
+    }
+    
+    .timeline-item.current .timeline-marker {
+        background: #198754;
+    }
+</style>
+{% endblock %}

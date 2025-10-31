@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ parcel.nama_parcel }} - Detail Parcel{% endblock %}
+{% block page_title %}Parcel Detail: {{ parcel.nama_parcel }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Informasi Umum</h5>
+                <div>
+                    <a href="{% url 'analisis:parcel_update' parcel.pk %}" class="btn btn-warning btn-sm">
+                        <i class="fas fa-edit"></i> Edit
+                    </a>
+                    <a href="{% url 'analisis:parcel_delete' parcel.pk %}" class="btn btn-danger btn-sm">
+                        <i class="fas fa-trash"></i> Delete
+                    </a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <th width="40%">Nama Parcel:</th>
+                                <td>{{ parcel.nama_parcel }}</td>
+                            </tr>
+                            <tr>
+                                <th>Pemegang Hak:</th>
+                                <td>{{ parcel.pemegang_hak }}</td>
+                            </tr>
+                            <tr>
+                                <th>Status Penguasaan:</th>
+                                <td>{{ parcel.status_penguasaan }}</td>
+                            </tr>
+                            <tr>
+                                <th>Nomor Sertifikat:</th>
+                                <td>{{ parcel.nomor_sertifikat|default:"-" }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="col-md-6">
+                        <table class="table table-sm">
+                            <tr>
+                                <th width="40%">Lokasi:</th>
+                                <td>{{ parcel.desa }}, {{ parcel.kecamatan }}</td>
+                            </tr>
+                            <tr>
+                                <th>Kabupaten:</th>
+                                <td>{{ parcel.kabupaten }}</td>
+                            </tr>
+                            <tr>
+                                <th>Provinsi:</th>
+                                <td>{{ parcel.provinsi }}</td>
+                            </tr>
+                            <tr>
+                                <th>Area (Ha):</th>
+                                <td>{{ parcel.area_ha }}</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Claims Section -->
+        <div class="card mb-4">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">Claims</h5>
+                <a href="#" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Add Claim
+                </a>
+            </div>
+            <div class="card-body">
+                {% if claims %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-sm">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Jenis Claim</th>
+                                <th>Tanggal Mulai</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for claim in claims %}
+                            <tr>
+                                <td>{{ claim.id_claim }}</td>
+                                <td>{{ claim.jenis_claim }}</td>
+                                <td>{{ claim.tanggal_mulai }}</td>
+                                <td>
+                                    <span class="badge {% if claim.status == 'Selesai' %}bg-success{% else %}bg-warning{% endif %}">
+                                        {{ claim.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="{% url 'analisis:claim_detail' claim.pk %}" class="btn btn-info btn-sm">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-muted">No claims found for this parcel.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Status Lahan -->
+        <div class="card mb-4">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Status Lahan</h5>
+            </div>
+            <div class="card-body">
+                {% if status_lahan %}
+                {% for status in status_lahan %}
+                <div class="mb-3">
+                    <h6>{{ status.stage }}</h6>
+                    <p class="mb-1"><strong>Status:</strong> {{ status.status_lahan }}</p>
+                    <p class="mb-1"><strong>Tanggal Inventarisasi:</strong> {{ status.tgl_inven }}</p>
+                    {% if status.tgl_bebas %}
+                    <p class="mb-1"><strong>Tanggal Bebas:</strong> {{ status.tgl_bebas }}</p>
+                    {% endif %}
+                    <p class="mb-0"><strong>Penggunaan:</strong> {{ status.penggunaan_ops }}</p>
+                </div>
+                {% if not forloop.last %}<hr>{% endif %}
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No status data available.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Komplain -->
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Komplain Terkait</h5>
+            </div>
+            <div class="card-body">
+                {% if komplains %}
+                {% for komplain in komplains %}
+                <div class="mb-3">
+                    <h6>{{ komplain.ringkas }}</h6>
+                    <p class="mb-1"><strong>Tanggal:</strong> {{ komplain.tanggal }}</p>
+                    <p class="mb-1">
+                        <strong>Prioritas:</strong> 
+                        <span class="badge {% if komplain.prioritas_1_5 >= 4 %}bg-danger{% elif komplain.prioritas_1_5 >= 3 %}bg-warning{% else %}bg-info{% endif %}">
+                            {{ komplain.prioritas_1_5 }}/5
+                        </span>
+                    </p>
+                    <p class="mb-0"><strong>Status:</strong> {{ komplain.status }}</p>
+                </div>
+                {% if not forloop.last %}<hr>{% endif %}
+                {% endfor %}
+                {% else %}
+                <p class="text-muted">No complaints found.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between mt-4">
+    <a href="{% url 'analisis:parcel_list' %}" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Back to List
+    </a>
+    <div>
+        <a href="{% url 'analisis:parcel_update' parcel.pk %}" class="btn btn-warning">
+            <i class="fas fa-edit"></i> Edit Parcel
+        </a>
+        <a href="#" class="btn btn-info">
+            <i class="fas fa-print"></i> Print Report
+        </a>
+    </div>
+</div>
+{% endblock %}

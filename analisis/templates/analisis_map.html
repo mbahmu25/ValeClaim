@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hasil Analisis Spasial</title>
+    <link
+      rel="stylesheet"
+      href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      #map {
+        height: 500px;
+        border-radius: 10px;
+        margin-top: 1rem;
+      }
+    </style>
+  </head>
+  <body class="bg-gray-100 p-6">
+    <h1 class="text-2xl font-bold mb-4 text-center">Hasil Analisis Spasial</h1>
+
+    <!-- Tabel hasil -->
+    <div class="bg-white p-4 rounded-xl shadow-md mb-6">
+      <table class="w-full text-sm border-collapse border border-gray-300">
+        <thead>
+          <tr class="bg-gray-200">
+            <th class="border px-2 py-1">Layer</th>
+            <th class="border px-2 py-1">Jumlah Fitur</th>
+            <th class="border px-2 py-1">Luas (ha)</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in results %}
+          <tr>
+            <td class="border px-2 py-1">{{ r.Layer }}</td>
+            <td class="border px-2 py-1">{{ r.jumlah_fitur }}</td>
+            <td class="border px-2 py-1">{{ r.luas }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Peta -->
+    <div id="map"></div>
+
+    <script>
+      const inputGeoJSON = {{ input_geojson|safe }};
+      const layersGeoJSON = {{ layers_geojson|safe }};
+
+      const map = L.map('map').setView([-2.8, 121.6], 11);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 18,
+        attribution: '&copy; OpenStreetMap'
+      }).addTo(map);
+
+      // Polygon input (garis merah)
+      const inputLayer = L.geoJSON(inputGeoJSON, {
+        style: {
+          color: 'red',
+          weight: 2,
+          fillOpacity: 0
+        }
+      }).addTo(map);
+      map.fitBounds(inputLayer.getBounds());
+
+      // Simpan semua overlay untuk toggle
+      const overlayLayers = {};
+
+      // Warna unik per layer
+      const colors = ['#008000','#0000FF','#FFA500','#800080','#00CED1','#A52A2A','#228B22'];
+      let i = 0;
+
+      for (const [name, geojson] of Object.entries(layersGeoJSON)) {
+        overlayLayers[name] = L.geoJSON(geojson, {
+          style: {
+            color: colors[i % colors.length],
+            weight: 1,
+            fillOpacity: 0.4
+          }
+        });
+        i++;
+      }
+
+      // Tambahkan kontrol layer
+      L.control.layers(null, overlayLayers, { collapsed: false }).addTo(map);
+    </script>
+  </body>
+</html>

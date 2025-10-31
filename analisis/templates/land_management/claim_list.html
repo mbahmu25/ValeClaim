@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+
+{% block title %}Claims - Sistem Manajemen Lahan{% endblock %}
+{% block page_title %}Claim Management{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between mb-3">
+    <h4>All Claims</h4>
+    <a href="{% url 'analisis:claim_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Add New Claim
+    </a>
+</div>
+
+<!-- Filter Section -->
+<div class="card mb-4">
+    <div class="card-body">
+        <form method="get" class="row g-3">
+            <div class="col-md-3">
+                <label for="status_filter" class="form-label">Status</label>
+                <select name="status" id="status_filter" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="Baru" {% if request.GET.status == 'Baru' %}selected{% endif %}>Baru</option>
+                    <option value="Proses" {% if request.GET.status == 'Proses' %}selected{% endif %}>Proses</option>
+                    <option value="Selesai" {% if request.GET.status == 'Selesai' %}selected{% endif %}>Selesai</option>
+                    <option value="Ditolak" {% if request.GET.status == 'Ditolak' %}selected{% endif %}>Ditolak</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="jenis_filter" class="form-label">Jenis Claim</label>
+                <select name="jenis" id="jenis_filter" class="form-select">
+                    <option value="">All Jenis</option>
+                    <option value="Sengketa Lahan" {% if request.GET.jenis == 'Sengketa Lahan' %}selected{% endif %}>Sengketa Lahan</option>
+                    <option value="Ganti Rugi" {% if request.GET.jenis == 'Ganti Rugi' %}selected{% endif %}>Ganti Rugi</option>
+                    <option value="Pelanggaran Batas" {% if request.GET.jenis == 'Pelanggaran Batas' %}selected{% endif %}>Pelanggaran Batas</option>
+                    <option value="Lainnya" {% if request.GET.jenis == 'Lainnya' %}selected{% endif %}>Lainnya</option>
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="start_date" class="form-label">Tanggal Mulai From</label>
+                <input type="date" name="start_date" id="start_date" class="form-control" value="{{ request.GET.start_date }}">
+            </div>
+            <div class="col-md-3">
+                <label for="end_date" class="form-label">To</label>
+                <input type="date" name="end_date" id="end_date" class="form-control" value="{{ request.GET.end_date }}">
+            </div>
+            <div class="col-12">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="fas fa-filter"></i> Filter
+                </button>
+                <a href="{% url 'analisis:claim_list' %}" class="btn btn-outline-secondary">
+                    <i class="fas fa-refresh"></i> Reset
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Jenis Claim</th>
+                        <th>Parcel</th>
+                        <th>Tanggal Mulai</th>
+                        <th>Status</th>
+                        <th>Kanal</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for claim in claims %}
+                    <tr>
+                        <td><strong>#{{ claim.id_claim }}</strong></td>
+                        <td>
+                            <div class="fw-bold">{{ claim.jenis_claim }}</div>
+                            <small class="text-muted">{{ claim.uraian|truncatewords:5 }}</small>
+                        </td>
+                        <td>
+                            <a href="{% url 'analisis:parcel_detail' claim.id_parcel.pk %}">
+                                {{ claim.id_parcel.nama_parcel }}
+                            </a>
+                            <br>
+                            <small class="text-muted">{{ claim.id_parcel.desa }}, {{ claim.id_parcel.kecamatan }}</small>
+                        </td>
+                        <td>{{ claim.tanggal_mulai }}</td>
+                        <td>
+                            <span class="badge 
+                                {% if claim.status == 'Selesai' %}bg-success
+                                {% elif claim.status == 'Proses' %}bg-warning
+                                {% elif claim.status == 'Ditolak' %}bg-danger
+                                {% else %}bg-info{% endif %}">
+                                {{ claim.status }}
+                            </span>
+                        </td>
+                        <td>{{ claim.kanal }}</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a href="{% url 'analisis:claim_detail' claim.pk %}" class="btn btn-info" title="View">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                                <a href="{% url 'analisis:claim_update' claim.pk %}" class="btn btn-warning" title="Edit">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{% url 'analisis:claim_delete' claim.pk %}" class="btn btn-danger" title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">No claims found</p>
+                            <a href="{% url 'analisis:claim_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Create First Claim
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if is_paginated %}
+        <nav aria-label="Page navigation" class="mt-4">
+            <ul class="pagination justify-content-center">
+                {% if page_obj.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        Previous
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                            {{ num }}
+                        </a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ page_obj.next_page_number }}{% for key, value in request.GET.items %}{% if key != 'page' %}&{{ key }}={{ value }}{% endif %}{% endfor %}">
+                        Next
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Statistics Card -->
+<div class="row mt-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ total_claims }}</h4>
+                        <p>Total Claims</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-gavel fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-dark">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ active_claims }}</h4>
+                        <p>Active Claims</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-clock fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ completed_claims }}</h4>
+                        <p>Completed</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4>{{ rejected_claims }}</h4>
+                        <p>Rejected</p>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-times-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
